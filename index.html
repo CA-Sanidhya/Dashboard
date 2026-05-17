@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Sahil - Work And Team Management Dashboard</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: rgba(0,0,0,.72);
+      --panel2: #09090b;
+      --line: rgba(234,179,8,.22);
+      --line2: #27272a;
+      --gold: #eab308;
+      --gold2: #facc15;
+      --goldSoft: rgba(234,179,8,.10);
+      --muted: #71717a;
+      --text: #f4f4f5;
+      --green: #6ee7b7;
+      --amber: #fcd34d;
+      --orange: #fdba74;
+      --red: #fca5a5;
+      --shadow: 0 22px 60px rgba(113,63,18,.16);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 999px;
+      background: rgba(234,179,8,.11);
+      filter: blur(78px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before { top: -110px; left: -90px; }
+    body::after { top: 34%; right: -140px; background: rgba(245,158,11,.10); }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .header {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(234,179,8,.28);
+      background: var(--goldSoft);
+      color: var(--gold2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 5vw, 58px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -.045em;
+      background: linear-gradient(90deg, #fef3c7, #facc15, #d97706);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #d4d4d8;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .backup-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: .45fr 1.55fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-content { padding: 10px; }
+    .small-card-content { padding: 6px; }
+
+    .toggle-btn {
+      width: 100%;
+      border: 1px solid rgba(234,179,8,.25);
+      background: var(--goldSoft);
+      color: var(--gold2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      font-weight: 800;
+      text-align: left;
+      transition: .2s ease;
+      font-family: inherit;
+    }
+
+    .toggle-btn:hover { background: rgba(234,179,8,.16); }
+    .toggle-title { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+
+    .form-panel { display: none; margin-top: 10px; }
+    .form-panel.open { display: block; }
+
+    .grid-member {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .member-fields { display: grid; gap: 6px; }
+
+    .grid-task-1 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .grid-task-2 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .grid-task-3 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line2);
+      background: var(--panel2);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      outline: none;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(234,179,8,.55);
+      box-shadow: 0 0 0 3px rgba(234,179,8,.18);
+    }
+
+    textarea { min-height: 78px; resize: vertical; }
+
+    .date-field {
+      display: block;
+      border: 1px solid var(--line2);
+      background: rgba(9,9,11,.72);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .date-field span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gold2);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .date-field input { padding: 10px; }
+
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 20px;
+      background: var(--gold);
+      color: #000;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:hover { background: var(--gold2); transform: translateY(-1px); }
+
+    .btn-small {
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .btn-outline {
+      background: rgba(234,179,8,.08);
+      color: var(--gold2);
+      border: 1px solid rgba(234,179,8,.28);
+    }
+
+    .btn-outline:hover {
+      background: rgba(234,179,8,.16);
+      color: #fde68a;
+    }
+
+    .btn-danger {
+      background: rgba(239,68,68,.10);
+      color: var(--red);
+      border: 1px solid rgba(239,68,68,.30);
+    }
+
+    .btn-danger:hover { background: rgba(239,68,68,.18); color: #fecaca; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .stat-card {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: inherit;
+      border-radius: 16px;
+      padding: 7px;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: .2s ease;
+      font-family: inherit;
+      overflow: hidden;
+    }
+
+    .stat-card:hover, .stat-card.active {
+      border-color: rgba(250,204,21,.65);
+      background: rgba(234,179,8,.09);
+    }
+
+    .stat-icon {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(234,179,8,.25);
+      background: var(--goldSoft);
+      color: var(--gold2);
+      border-radius: 10px;
+      font-size: 14px;
+      flex: none;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #d4d4d8;
+      margin: 0;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 900;
+    }
+    .stat-value {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.05;
+      color: #fff;
+      font-weight: 1000;
+    }
+
+    .section { display: grid; gap: 12px; }
+
+    .register-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 0;
+    }
+
+    .register-header h2 { margin: 0; font-size: 21px; color: #fff; }
+
+    .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    .search-wrap, .filter-wrap { position: relative; }
+
+    .search-wrap span, .filter-wrap span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .search-wrap input, .filter-wrap select {
+      padding-left: 38px;
+      height: 44px;
+    }
+
+    .search-wrap input { width: 285px; }
+
+    .table-wrap {
+      margin: 14px 16px 16px;
+      border: 1px solid var(--line2);
+      border-radius: 22px;
+      overflow: auto;
+      max-height: 48vh;
+    }
+
+    .task-table { min-width: 1380px; }
+
+    .task-head, .task-row {
+      display: grid;
+      grid-template-columns: 1.45fr .9fr 1fr .7fr .75fr .75fr .75fr .75fr 1.45fr .45fr;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 16px;
+    }
+
+    .task-head {
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .task-row {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid var(--line2);
+      background: rgba(0,0,0,.22);
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .18s ease;
+    }
+
+    .task-row:hover, .task-row.active { background: rgba(234,179,8,.10); }
+    .task-row:focus { outline: 2px solid rgba(234,179,8,.35); outline-offset: -2px; }
+
+    .task-title { color: #fff; font-weight: 800; margin: 0; }
+    .task-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .small-text { color: #d4d4d8; font-size: 14px; }
+    .tiny-text { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #3f3f46;
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-completed { color: var(--green); background: rgba(16,185,129,.10); border-color: rgba(16,185,129,.30); }
+    .status-pfr { color: var(--amber); background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.30); }
+    .status-hold { color: var(--red); background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.30); }
+    .status-default { color: #d4d4d8; background: rgba(113,113,122,.10); border-color: rgba(113,113,122,.30); }
+
+    .priority-critical { color: var(--red); background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.30); }
+    .priority-high { color: var(--orange); background: rgba(249,115,22,.10); border-color: rgba(249,115,22,.30); }
+    .priority-medium { color: var(--amber); background: rgba(234,179,8,.10); border-color: rgba(234,179,8,.30); }
+    .priority-low { color: #d4d4d8; background: rgba(113,113,122,.10); border-color: rgba(113,113,122,.30); }
+
+    .open-pill {
+      display: inline-flex;
+      border: 1px solid rgba(234,179,8,.35);
+      color: var(--gold2);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--gold2);
+      padding: 0;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .link-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .empty, .detail-empty {
+      padding: 34px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .detail-empty {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--line2);
+    }
+
+    .detail-empty h3 { color: #fff; margin: 8px 0 6px; font-size: 19px; }
+
+    .task-detail { padding: 16px; }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .detail-top h2 { margin: 0; font-size: 22px; color: #fff; }
+    .detail-top p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+
+    .progress-card {
+      border: 1px solid var(--line2);
+      background: rgba(9,9,11,.72);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .progress-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold2);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line2);
+      font-size: 14px;
+    }
+
+    .detail-row:first-child { border-top: 0; }
+    .detail-label { color: var(--muted); }
+    .detail-value { color: var(--text); font-weight: 700; }
+
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 28px;
+      row-gap: 0;
+    }
+
+    .detail-grid .row,
+    .detail-grid .detail-row {
+      border-top: 0;
+      border-bottom: 1px solid #27272a;
+    }
+
+    @media (max-width: 760px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-subsection {
+      border-top: 1px solid var(--line2);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .progress-subsection label, .progress-subsection .sub-label {
+      display: block;
+      color: var(--gold2);
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .audit-item {
+      border: 1px solid var(--line2);
+      background: rgba(0,0,0,.48);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .audit-action {
+      margin: 0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .audit-meta {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+
+    .last-updated-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .last-updated-cell .tiny-text,
+    .last-updated-cell .tiny {
+      margin-top: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .last-updated-cell .link-btn,
+    .last-updated-cell .link {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+      .stats { grid-template-columns: repeat(7, minmax(130px, 1fr)); overflow-x: auto; }
+      .header { flex-direction: column; }
+      .backup-controls { justify-content: flex-start; }
+      .actions, .two-col { grid-template-columns: 1fr; }
+      .grid-member, .grid-task-1, .grid-task-2, .grid-task-3 { grid-template-columns: 1fr; }
+      .register-header { align-items: stretch; flex-direction: column; }
+      .search-wrap input { width: 100%; }
+      .toolbar { display: grid; grid-template-columns: 1fr; }
+      .detail-top { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <div class="eyebrow"><span>◉</span> Task Control Centre</div>
+        <h1>Team Sahil</h1>
+        <p class="subtitle">Work And Team Management Dashboard</p>
+      </div>
+      <div class="backup-controls">
+        <button class="btn btn-small btn-outline" id="exportBackupBtn" type="button">Export Backup</button>
+        <button class="btn btn-small btn-outline" id="importBackupBtn" type="button">Import Backup</button>
+        <input id="backupFileInput" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <section class="actions">
+      <div class="card">
+        <div class="small-card-content">
+          <button type="button" class="toggle-btn" id="memberToggle">
+            <span class="toggle-title"><span>👤</span> Add Team Member</span>
+          </button>
+          <form id="memberForm" class="form-panel grid-member" style="display:none;">
+            <div class="member-fields">
+              <input id="memberName" placeholder="Member Name" />
+              <input id="memberProject" placeholder="Project" />
+            </div>
+            <button class="btn btn-small" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-content">
+          <button type="button" class="toggle-btn" id="taskToggle">
+            <span class="toggle-title"><span>▦</span> Create Work Task</span>
+          </button>
+          <form id="taskForm" class="form-panel">
+            <div class="grid-task-1">
+              <input id="taskTitle" placeholder="Task Title" />
+              <input id="taskClient" placeholder="Client / Assignment" />
+              <select id="taskAssignedTo"></select>
+              <select id="taskPriority"></select>
+            </div>
+            <div class="grid-task-2">
+              <select id="taskStatus"></select>
+              <label class="date-field"><span>Start Task Date</span><input id="taskStartDate" type="date" /></label>
+              <label class="date-field"><span>Team Due Date</span><input id="taskTeamDueDate" type="date" /></label>
+              <label class="date-field"><span>PFR Due Date</span><input id="taskPfrDueDate" type="date" /></label>
+              <label class="date-field"><span>Client Due Date</span><input id="taskClientDueDate" type="date" /></label>
+            </div>
+            <div class="grid-task-3">
+              <textarea id="taskWorkingNote" placeholder="Note For Working / Internal Instructions"></textarea>
+              <button class="btn" type="submit">Create Task</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <button class="stat-card active" data-filter="All">
+        <span class="stat-icon">▦</span>
+        <span><p class="stat-label">Total Tasks</p><p class="stat-value" id="statTotal">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="Not Started">
+        <span class="stat-icon">○</span>
+        <span><p class="stat-label">Not Started</p><p class="stat-value" id="statNotStarted">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="WIP By Team">
+        <span class="stat-icon">⏱</span>
+        <span><p class="stat-label">WIP By Team</p><p class="stat-value" id="statWipByTeam">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="PFC">
+        <span class="stat-icon">◇</span>
+        <span><p class="stat-label">PFC</p><p class="stat-value" id="statPfc">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="PFR - Manager">
+        <span class="stat-icon">✎</span>
+        <span><p class="stat-label">PFR - Manager</p><p class="stat-value" id="statPfrManager">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="PFR - Partner">
+        <span class="stat-icon">✎</span>
+        <span><p class="stat-label">PFR - Partner</p><p class="stat-value" id="statPfrPartner">0</p></span>
+      </button>
+      <button class="stat-card" data-filter="Completed">
+        <span class="stat-icon">✓</span>
+        <span><p class="stat-label">Completed</p><p class="stat-value" id="statCompleted">0</p></span>
+      </button>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <div class="register-header">
+          <h2>Work Register</h2>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <span>⌕</span>
+              <input id="searchInput" placeholder="Search Task, Client, Member" />
+            </div>
+            <div class="filter-wrap">
+              <span>⚲</span>
+              <select id="statusFilter"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="task-table">
+            <div class="task-head">
+              <span>Task Details</span>
+              <span>Assigned To</span>
+              <span>Status</span>
+              <span>Priority</span>
+              <span>Start Date</span>
+              <span>Team Due</span>
+              <span>PFR Due</span>
+              <span>Client Due</span>
+              <span>Last Updated</span>
+              <span></span>
+            </div>
+            <div id="taskRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="detailCard">
+        <div id="taskDetail"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "teamSahilTaskControllerDataV2";
+
+    const statusOptions = ["Not Started", "WIP By Team", "PFC", "PFR - Manager", "PFR - Partner", "Completed"];
+    const priorityOptions = ["Low", "Medium", "High", "Critical"];
+
+    const defaultMembers = [{ id: 1, name: "CA Sahil Dua", project: "Partner" }];
+
+    const defaultTasks = [
+      {
+        id: 101,
+        title: "Review GST Refund Working File",
+        client: "UN Agency Assignment",
+        assignedTo: 1,
+        priority: "High",
+        status: "Not Started",
+        startDate: "2026-05-17",
+        teamDueDate: "2026-05-20",
+        reviewDueDate: "2026-05-21",
+        clientDueDate: "2026-05-22",
+        lastUpdatedBy: "CA Sahil Dua",
+        lastUpdatedAt: "17/05/2026 11:10 AM",
+        managerRemarks: "Verify invoice-level reconciliation before final submission.",
+        partnerRemarks: "",
+        followUp: "Take confirmation from execution team after vendor mismatch check.",
+        workingNote: "",
+        auditLog: [{ by: "CA Sahil Dua", at: "17/05/2026 11:10 AM", action: "Task Created / Updated" }],
+      },
+      {
+        id: 102,
+        title: "Prepare Audit Query Reply Draft",
+        client: "Education Society Case",
+        assignedTo: 1,
+        priority: "Medium",
+        status: "PFR - Partner",
+        startDate: "2026-05-16",
+        teamDueDate: "2026-05-18",
+        reviewDueDate: "2026-05-19",
+        clientDueDate: "2026-05-20",
+        lastUpdatedBy: "CA Sahil Dua",
+        lastUpdatedAt: "17/05/2026 09:45 AM",
+        managerRemarks: "",
+        partnerRemarks: "Partner PFR pending on legal positioning and annexure references.",
+        followUp: "Follow up with client for signed ledger confirmation.",
+        workingNote: "",
+        auditLog: [{ by: "CA Sahil Dua", at: "17/05/2026 09:45 AM", action: "Task Created / Updated" }],
+      }
+    ];
+
+    let members = JSON.parse(JSON.stringify(defaultMembers));
+    let tasks = JSON.parse(JSON.stringify(defaultTasks));
+    let selectedTaskId = null;
+    let query = "";
+    let statusFilter = "All";
+    let showAuditLogForTaskId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      memberToggle: $("memberToggle"),
+      taskToggle: $("taskToggle"),
+      memberForm: $("memberForm"),
+      taskForm: $("taskForm"),
+      memberName: $("memberName"),
+      memberProject: $("memberProject"),
+      taskTitle: $("taskTitle"),
+      taskClient: $("taskClient"),
+      taskAssignedTo: $("taskAssignedTo"),
+      taskPriority: $("taskPriority"),
+      taskStatus: $("taskStatus"),
+      taskStartDate: $("taskStartDate"),
+      taskTeamDueDate: $("taskTeamDueDate"),
+      taskPfrDueDate: $("taskPfrDueDate"),
+      taskClientDueDate: $("taskClientDueDate"),
+      taskWorkingNote: $("taskWorkingNote"),
+      searchInput: $("searchInput"),
+      statusFilter: $("statusFilter"),
+      taskRows: $("taskRows"),
+      taskDetail: $("taskDetail"),
+      statTotal: $("statTotal"),
+      statNotStarted: $("statNotStarted"),
+      statWipByTeam: $("statWipByTeam"),
+      statPfc: $("statPfc"),
+      statPfrManager: $("statPfrManager"),
+      statPfrPartner: $("statPfrPartner"),
+      statCompleted: $("statCompleted"),
+      exportBackupBtn: $("exportBackupBtn"),
+      importBackupBtn: $("importBackupBtn"),
+      backupFileInput: $("backupFileInput"),
+    };
+
+    function loadSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.members) && Array.isArray(data.tasks)) {
+          members = data.members;
+          tasks = data.tasks.map(normalizeTaskRemarks);
+        }
+      } catch (error) {
+        console.warn("Could not load saved data.", error);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        app: "Team Sahil Task Controller",
+        version: 2,
+        savedAt: nowStamp(),
+        members,
+        tasks,
+      }));
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      if (value.indexOf("/") === 2) return value;
+      const parts = value.split("-");
+      if (parts.length !== 3) return value;
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    function nowStamp() {
+      return new Date().toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      }).replace(",", "");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+
+
+    function normalizeTaskRemarks(task) {
+      if (task.managerRemarks === undefined && task.partnerRemarks === undefined) {
+        return {
+          ...task,
+          managerRemarks: task.status === "PFR - Manager" ? (task.reviewRemarks || "") : "",
+          partnerRemarks: task.status === "PFR - Partner" ? (task.reviewRemarks || "") : "",
+        };
+      }
+      return {
+        ...task,
+        managerRemarks: task.managerRemarks || "",
+        partnerRemarks: task.partnerRemarks || "",
+      };
+    }
+
+    function normalizeStatus(status) {
+      if (status === "Working By Team") return "WIP By Team";
+      if (status === "PFR - BaljeetS") return "PFR - Manager";
+      if (status === "PFR - SahilD") return "PFR - Partner";
+      if (statusOptions.includes(status)) return status;
+      return "Not Started";
+    }
+
+    function statusClass(status) {
+      status = normalizeStatus(status);
+      if (status === "Completed") return "status-completed";
+      if (status === "PFR - Manager" || status === "PFR - Partner") return "status-pfr";
+      if (status === "On Hold") return "status-hold";
+      return "status-default";
+    }
+
+    function priorityClass(priority) {
+      if (priority === "Critical") return "priority-critical";
+      if (priority === "High") return "priority-high";
+      if (priority === "Medium") return "priority-medium";
+      return "priority-low";
+    }
+
+    function memberName(id) {
+      const member = members.find((m) => Number(m.id) === Number(id));
+      return member ? member.name : "Unassigned";
+    }
+
+    function getFilteredTasks() {
+      return tasks.filter((task) => {
+        const haystack = `${task.title} ${task.client} ${normalizeStatus(task.status)} ${task.priority} ${memberName(task.assignedTo)}`.toLowerCase();
+        const matchesQuery = haystack.includes(query.toLowerCase());
+        const matchesStatus = statusFilter === "All" || normalizeStatus(task.status) === statusFilter;
+        return matchesQuery && matchesStatus;
+      });
+    }
+
+    function populateSelect(select, values, selectedValue) {
+      select.innerHTML = values.map((value) => `<option value="${escapeHtml(value)}" ${value === selectedValue ? "selected" : ""}>${escapeHtml(value)}</option>`).join("");
+    }
+
+    function populateMemberSelect() {
+      els.taskAssignedTo.innerHTML = members.map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join("");
+    }
+
+    function populateStaticSelects() {
+      populateSelect(els.taskPriority, priorityOptions, "Medium");
+      populateSelect(els.taskStatus, statusOptions, "Not Started");
+      els.statusFilter.innerHTML = [`<option value="All">All</option>`, ...statusOptions.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)].join("");
+      els.statusFilter.value = statusFilter;
+    }
+
+
+    function migrateStatuses() {
+      tasks = tasks.map((task) => normalizeTaskRemarks({ ...task, status: normalizeStatus(task.status) }));
+    }
+
+    function renderStats() {
+      els.statTotal.textContent = tasks.length;
+      els.statNotStarted.textContent = tasks.filter((task) => normalizeStatus(task.status) === "Not Started").length;
+      els.statWipByTeam.textContent = tasks.filter((task) => normalizeStatus(task.status) === "WIP By Team").length;
+      els.statPfc.textContent = tasks.filter((task) => normalizeStatus(task.status) === "PFC").length;
+      els.statPfrManager.textContent = tasks.filter((task) => normalizeStatus(task.status) === "PFR - Manager").length;
+      els.statPfrPartner.textContent = tasks.filter((task) => normalizeStatus(task.status) === "PFR - Partner").length;
+      els.statCompleted.textContent = tasks.filter((task) => normalizeStatus(task.status) === "Completed").length;
+
+      document.querySelectorAll(".stat-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.filter === statusFilter);
+      });
+    }
+
+    function renderTasks() {
+      const filtered = getFilteredTasks();
+
+      if (!filtered.length) {
+        els.taskRows.innerHTML = `<div class="empty">No Task Found For The Selected Filter.</div>`;
+        return;
+      }
+
+      els.taskRows.innerHTML = filtered.map((task) => `
+        <div class="task-row ${selectedTaskId === task.id ? "active" : ""}" data-task-id="${task.id}" role="button" tabindex="0">
+          <span>
+            <p class="task-title">${escapeHtml(task.title)}</p>
+            <p class="task-subtitle">${escapeHtml(task.client || "No Client Tagged")}</p>
+          </span>
+          <span class="small-text">${escapeHtml(memberName(task.assignedTo))}</span>
+          <span><span class="badge ${statusClass(task.status)}">${escapeHtml(normalizeStatus(task.status))}</span></span>
+          <span><span class="badge ${priorityClass(task.priority)}">${escapeHtml(task.priority)}</span></span>
+          <span class="small-text">${escapeHtml(formatDate(task.startDate) || "Not Fixed")}</span>
+          <span class="small-text">${escapeHtml(formatDate(task.teamDueDate) || "Not Fixed")}</span>
+          <span class="small-text">${escapeHtml(formatDate(task.reviewDueDate) || "Not Fixed")}</span>
+          <span class="small-text">${escapeHtml(formatDate(task.clientDueDate) || "Not Fixed")}</span>
+          <span class="last-updated-cell">
+            <button type="button" class="link-btn audit-open" data-audit-id="${task.id}">${escapeHtml(task.lastUpdatedBy)}</button>
+            <span class="tiny-text">${escapeHtml(task.lastUpdatedAt)}</span>
+          </span>
+          <span><span class="open-pill">Open</span></span>
+        </div>
+      `).join("");
+    }
+
+    function detailRow(label, value) {
+      return `<div class="detail-row"><span class="detail-label">${escapeHtml(label)}</span><span class="detail-value">${escapeHtml(value || "—")}</span></div>`;
+    }
+
+    function renderDetail() {
+      const task = tasks.find((item) => item.id === selectedTaskId);
+
+      if (!task) {
+        els.taskDetail.innerHTML = `
+          <div class="detail-empty">
+            <div style="font-size:36px;color:var(--gold2);">▦</div>
+            <h3>Select A Task</h3>
+            <p>Click Any Task From The Work Register To View Work Details And Progress.</p>
+          </div>`;
+        return;
+      }
+
+      const statusOptionsHtml = statusOptions.map((status) => `<option value="${escapeHtml(status)}" ${status === normalizeStatus(task.status) ? "selected" : ""}>${escapeHtml(status)}</option>`).join("");
+      const memberOptionsHtml = members.map((m) => `<option value="${m.id}" ${Number(m.id) === Number(task.assignedTo) ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("");
+      const auditHtml = (task.auditLog || []).map((item) => `
+        <div class="audit-item">
+          <p class="audit-action">${escapeHtml(item.action)}</p>
+          <p class="audit-meta">${escapeHtml(item.by)} · ${escapeHtml(item.at)}</p>
+        </div>
+      `).join("");
+
+      els.taskDetail.innerHTML = `
+        <div class="task-detail">
+          <div class="detail-top">
+            <div>
+              <h2>${escapeHtml(task.title)}</h2>
+              <p>${escapeHtml(task.client || "No Client Tagged")}</p>
+            </div>
+            <button class="btn btn-danger" id="deleteTaskBtn" type="button">Delete</button>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-heading"><span>▦</span> Work Details And Progress</div>
+            <div class="detail-grid">
+              ${detailRow("Assigned To", memberName(task.assignedTo))}
+              <div class="detail-row">
+                <span class="detail-label">Updated By</span>
+                <button type="button" class="link-btn" id="detailAuditBtn">${escapeHtml(task.lastUpdatedBy)}</button>
+              </div>
+              ${detailRow("Last Updated", task.lastUpdatedAt)}
+              ${detailRow("Start Task Date", formatDate(task.startDate) || "Not Fixed")}
+              ${detailRow("Team Due Date", formatDate(task.teamDueDate) || "Not Fixed")}
+              ${detailRow("PFR Due Date", formatDate(task.reviewDueDate) || "Not Fixed")}
+              ${detailRow("Client Due Date", formatDate(task.clientDueDate) || "Not Fixed")}
+            </div>
+
+            ${showAuditLogForTaskId === task.id ? `
+              <div class="progress-subsection">
+                <span class="sub-label">Audit Log</span>
+                ${auditHtml || `<div class="small-text">No Audit Log Available.</div>`}
+              </div>
+            ` : ""}
+
+            ${task.workingNote ? `
+              <div class="progress-subsection">
+                <span class="sub-label">Note For Working</span>
+                <div class="small-text">${escapeHtml(task.workingNote)}</div>
+              </div>
+            ` : ""}
+
+            <div class="progress-subsection two-col">
+              <label>Update Work Status
+                <select id="detailStatus">${statusOptionsHtml}</select>
+              </label>
+              <label>Reassign Work
+                <select id="detailAssignedTo">${memberOptionsHtml}</select>
+              </label>
+            </div>
+
+            <div class="progress-subsection two-col">
+              <label>Remarks For Manager
+                <textarea id="detailManagerRemarks" placeholder="Enter Remarks For Manager">${escapeHtml(task.managerRemarks || "")}</textarea>
+              </label>
+              <label>Remarks For Partner
+                <textarea id="detailPartnerRemarks" placeholder="Enter Remarks For Partner">${escapeHtml(task.partnerRemarks || "")}</textarea>
+              </label>
+            </div>
+
+            <div class="progress-subsection">
+              <label>Follow-Up Tracker</label>
+              <textarea id="detailFollowUp" placeholder="Enter Follow-Up Action">${escapeHtml(task.followUp || "")}</textarea>
+            </div>
+          </div>
+        </div>`;
+
+      $("deleteTaskBtn").addEventListener("click", () => deleteTask(task.id));
+      $("detailStatus").addEventListener("change", (e) => updateTaskField(task.id, "status", e.target.value));
+      $("detailAssignedTo").addEventListener("change", (e) => updateTaskField(task.id, "assignedTo", Number(e.target.value)));
+      $("detailManagerRemarks").addEventListener("change", (e) => updateTaskField(task.id, "managerRemarks", e.target.value));
+      $("detailPartnerRemarks").addEventListener("change", (e) => updateTaskField(task.id, "partnerRemarks", e.target.value));
+      $("detailFollowUp").addEventListener("change", (e) => updateTaskField(task.id, "followUp", e.target.value));
+      $("detailAuditBtn").addEventListener("click", () => {
+        showAuditLogForTaskId = showAuditLogForTaskId === task.id ? null : task.id;
+        renderAll(false);
+      });
+    }
+
+    function renderAll(shouldSave = true) {
+      populateMemberSelect();
+      renderStats();
+      renderTasks();
+      renderDetail();
+      if (shouldSave) saveData();
+    }
+
+    function updateTaskField(id, field, value) {
+      tasks = tasks.map((task) => {
+        if (task.id !== id) return task;
+
+        const oldAssignedMember = members.find((m) => Number(m.id) === Number(task.assignedTo));
+        const newAssignedMember = field === "assignedTo" ? members.find((m) => Number(m.id) === Number(value)) : oldAssignedMember;
+        const stamp = nowStamp();
+
+        const actionLabel =
+          field === "status"
+            ? `Status Changed To ${value}`
+            : field === "assignedTo"
+            ? `Task Reassigned To ${newAssignedMember?.name || "System User"}`
+            : field === "managerRemarks"
+            ? "Manager Remarks Updated"
+            : field === "partnerRemarks"
+            ? "Partner Remarks Updated"
+            : field === "followUp"
+            ? "Follow-Up Updated"
+            : "Task Updated";
+
+        return {
+          ...task,
+          [field]: value,
+          lastUpdatedBy: oldAssignedMember?.name || "System User",
+          lastUpdatedAt: stamp,
+          auditLog: [
+            { by: oldAssignedMember?.name || "System User", at: stamp, action: actionLabel },
+            ...(task.auditLog || []),
+          ],
+        };
+      });
+
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      selectedTaskId = null;
+      showAuditLogForTaskId = null;
+      renderAll();
+    }
+
+    function exportBackup() {
+      const backup = {
+        app: "Team Sahil Task Controller",
+        version: 2,
+        exportedAt: nowStamp(),
+        members,
+        tasks,
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const timestamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `team-sahil-task-backup-${timestamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.members) || !Array.isArray(data.tasks)) {
+            alert("Invalid backup file. Please select a valid Team Sahil Task Controller backup JSON file.");
+            return;
+          }
+
+          members = data.members;
+          tasks = data.tasks.map(normalizeTaskRemarks);
+          selectedTaskId = null;
+          showAuditLogForTaskId = null;
+          statusFilter = "All";
+          els.statusFilter.value = "All";
+          renderAll();
+          alert("Backup imported successfully.");
+        } catch (error) {
+          alert("Could not import backup. The file may be invalid or corrupted.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    els.memberToggle.addEventListener("click", () => {
+      const isHidden = els.memberForm.style.display === "none" || els.memberForm.style.display === "";
+      els.memberForm.style.display = isHidden ? "grid" : "none";
+    });
+
+    els.taskToggle.addEventListener("click", () => {
+      els.taskForm.classList.toggle("open");
+    });
+
+    els.memberForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = els.memberName.value.trim();
+      const project = els.memberProject.value.trim();
+      if (!name) return;
+      members.push({ id: Date.now(), name, project });
+      els.memberName.value = "";
+      els.memberProject.value = "";
+      renderAll();
+    });
+
+    els.taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = els.taskTitle.value.trim();
+      if (!title) return;
+
+      const assignedTo = Number(els.taskAssignedTo.value || members[0]?.id || 1);
+      const assignedMember = members.find((m) => Number(m.id) === assignedTo);
+      const createdAt = nowStamp();
+
+      const next = {
+        id: Date.now(),
+        title,
+        client: els.taskClient.value.trim(),
+        assignedTo,
+        priority: els.taskPriority.value,
+        status: els.taskStatus.value,
+        startDate: els.taskStartDate.value,
+        teamDueDate: els.taskTeamDueDate.value,
+        reviewDueDate: els.taskPfrDueDate.value,
+        clientDueDate: els.taskClientDueDate.value,
+        workingNote: els.taskWorkingNote.value.trim(),
+        managerRemarks: "",
+        partnerRemarks: "",
+        followUp: "",
+        lastUpdatedBy: assignedMember?.name || "System User",
+        lastUpdatedAt: createdAt,
+        auditLog: [{ by: assignedMember?.name || "System User", at: createdAt, action: "Task Created" }]
+      };
+
+      tasks = [next, ...tasks];
+      selectedTaskId = next.id;
+      showAuditLogForTaskId = null;
+
+      e.target.reset();
+      els.taskPriority.value = "Medium";
+      els.taskStatus.value = "Not Started";
+      renderAll();
+    });
+
+    els.searchInput.addEventListener("input", (e) => {
+      query = e.target.value;
+      renderTasks();
+    });
+
+    els.statusFilter.addEventListener("change", (e) => {
+      statusFilter = e.target.value;
+      renderAll(false);
+    });
+
+    document.querySelectorAll(".stat-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        statusFilter = card.dataset.filter;
+        els.statusFilter.value = statusFilter;
+        renderAll(false);
+      });
+    });
+
+    els.taskRows.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const row = e.target.closest(".task-row");
+      if (!row) return;
+      selectedTaskId = Number(row.dataset.taskId);
+      renderAll(false);
+      $("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    els.taskRows.addEventListener("click", (e) => {
+      const auditBtn = e.target.closest(".audit-open");
+      if (auditBtn) {
+        selectedTaskId = Number(auditBtn.dataset.auditId);
+        showAuditLogForTaskId = showAuditLogForTaskId === selectedTaskId ? null : selectedTaskId;
+        renderAll(false);
+        $("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const row = e.target.closest(".task-row");
+      if (!row) return;
+      selectedTaskId = Number(row.dataset.taskId);
+      renderAll(false);
+      $("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    els.exportBackupBtn.addEventListener("click", exportBackup);
+    els.importBackupBtn.addEventListener("click", () => els.backupFileInput.click());
+    els.backupFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importBackup(file);
+      e.target.value = "";
+    });
+
+    loadSavedData();
+    migrateStatuses();
+    populateStaticSelects();
+    renderAll();
+  </script>
+</body>
+</html>
